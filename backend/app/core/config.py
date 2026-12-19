@@ -27,7 +27,7 @@ class Settings(BaseSettings):
 
     # JWT — tokens are currently stored in localStorage on the frontend.
     # Security improvement: migrate to httpOnly cookies to prevent XSS theft.
-    # See BUGS-AND-IMPROVEMENTS.md #25 for migration notes.
+    # See README.md section 20 (#25) for migration notes.
     SECRET_KEY: str = "your-super-secret-key-change-in-production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30

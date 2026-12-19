@@ -24,7 +24,10 @@
 16. [Database Design](#16-database-design)
 17. [Team Division Guide](#17-team-division-guide)
 18. [Future Scope](#18-future-scope)
-19. [License](#19-license)
+19. [AI Features Roadmap](#19-ai-features-roadmap)
+20. [Detailed Bugs & Improvements Backlog](#20-detailed-bugs--improvements-backlog)
+21. [Cal.com-Inspired Feature Backlog](#21-calcom-inspired-feature-backlog)
+22. [License](#22-license)
 
 ---
 
@@ -767,6 +770,433 @@ Every booking and refund is tied back to stored records, ensuring accurate histo
 
 ---
 
-## 19. License
+## 19. AI Features Roadmap
+
+50 practical AI features that integrate directly with the existing platform stack (FastAPI + PostgreSQL + Gemini/Grok + React).
+
+### Already Implemented
+
+| # | Feature | Status |
+|---|---------|--------|
+| 1 | AI Chatbot (Gemini/Grok) | ✅ Live |
+| 2 | No-Show Predictor | ✅ Live |
+| 3 | Sentiment Analysis on Reviews | ✅ Live |
+| 4 | Document RAG for Provider Onboarding | ✅ Live |
+| 5 | Smart Slot Suggestions | ✅ Live |
+| 6 | Personalized Nudges | ✅ Live |
+| 7 | Dynamic Pricing Suggestions | ✅ Live |
+| 8 | Auto Document Verification Checklist | ✅ Live |
+
+### Next 50 AI Features to Implement
+
+#### Booking & Appointments
+
+**9. Smart Reschedule Suggestions**
+- When a customer cancels, AI suggests 3 optimal reschedule slots based on their past booking times and provider availability.
+- Integration: `/api/appointments/{id}/reschedule-suggestions` → Gemini analyses history → returns ranked slots.
+
+**10. Appointment Summary Generator**
+- After a completed appointment, AI generates a short summary (what was discussed, follow-up needed) sent via email.
+- Integration: triggered on `status → COMPLETED` event → Gemini prompt → stored in `appointment.ai_summary` column → shown in AppointmentDetail page.
+
+**11. Conflict Detector**
+- Warns customer if they try to book overlapping appointments across providers.
+- Integration: frontend checks existing bookings before confirming → backend `/api/appointments/conflict-check` endpoint.
+
+**12. Booking Intent Predictor**
+- Predicts which service a returning customer is likely to book next based on their history.
+- Integration: `/api/recommendations/next-booking` → shown as "You might want to book..." card on CustomerDashboard.
+
+**13. Late Arrival Predictor**
+- Predicts probability of customer arriving late based on past patterns and sends provider a heads-up.
+- Integration: cron job 30 min before appointment → ML score → push notification to provider if score > 0.6.
+
+**14. Appointment Duration Estimator**
+- AI estimates realistic session duration for a new service type based on similar completed appointments.
+- Integration: shown during booking flow as "Estimated time: ~45 min" using `/api/availability/estimate-duration`.
+
+#### Provider Intelligence
+
+**15. Provider Match Score**
+- Scores how well a provider matches a customer's needs (0–100) based on reviews, category, location, past bookings.
+- Integration: `/api/providers/{id}/match-score?customer_id=` → shown as a badge on ProviderListings and ProviderDetail.
+
+**16. Provider Performance Report (Weekly)**
+- Auto-generated weekly AI report for providers: bookings trend, top review themes, no-show rate, revenue.
+- Integration: cron every Monday → Gemini generates report → stored as notification + emailed to provider.
+
+**17. Review Response Drafter**
+- AI drafts a professional reply for providers to respond to customer reviews.
+- Integration: "Draft AI Reply" button on provider's reviews page → Gemini prompt → editable text field → POST to `/api/reviews/{id}/reply`.
+
+**18. Provider Bio Generator**
+- AI rewrites a provider's raw profile description into a polished, SEO-friendly bio.
+- Integration: "Improve with AI" button on ProviderProfile page → Gemini → shows diff → provider accepts.
+
+**19. Availability Gap Detector**
+- Detects days/times with low bookings and suggests the provider open more slots.
+- Integration: `/api/providers/{id}/availability-gaps` → shown as a tip card on ProviderDashboard.
+
+**20. Skill Gap Identifier**
+- Analyses customer feedback to identify skills the provider should improve or certify.
+- Integration: `/api/providers/{id}/skill-gaps` → Gemini summarises negative review themes → shown in provider analytics.
+
+#### Customer Experience
+
+**21. Personalised Provider Recommendations**
+- Recommends providers based on customer's booking history, location, and preferences using collaborative filtering.
+- Integration: `/api/recommendations/providers` → shown as "Recommended for you" section on CustomerDashboard.
+
+**22. Smart Search with NLP**
+- Lets customers search "I need a yoga teacher near Pune on weekends" and returns matching providers.
+- Integration: `/api/providers/search?q=natural+language+query` → Gemini parses intent → structured filter applied.
+
+**23. Review Summariser**
+- Summarises all reviews for a provider into 3 bullet points: best at, could improve, overall verdict.
+- Integration: `/api/providers/{id}/review-summary` → shown in ProviderDetail above individual reviews.
+
+**24. FAQ Auto-Answer**
+- Customer types a question on the provider's profile (e.g. "Do you offer home visits?") → AI answers from profile + past chat history.
+- Integration: "Ask a question" input on ProviderDetail → `/api/providers/{id}/ask` → Gemini.
+
+**25. Personalised Reminders**
+- AI crafts a personalised reminder message per customer (not generic) referencing their provider name, service, and last visit.
+- Integration: reminder cron → Gemini generates custom message → sent via email/notification.
+
+**26. Post-Appointment Follow-up Suggester**
+- Suggests next steps to the customer after an appointment (e.g. "Book a follow-up in 2 weeks" or "Try these exercises").
+- Integration: shown on AppointmentDetail page after completion via `/api/appointments/{id}/followup-suggestions`.
+
+**27. Budget Estimator**
+- Tells customer "Based on your planned bookings this month, your estimated spend is ₹4,500."
+- Integration: `/api/customers/budget-estimate` → shown on Wallet/Dashboard page.
+
+#### Admin & Operations
+
+**28. Fraud Detection**
+- Flags suspicious accounts: multiple bookings with no-shows, fake reviews, bulk cancellations.
+- Integration: `/api/admin/fraud-alerts` → background job scores each user → shown as alert badges in UserManagement.
+
+**29. Revenue Forecasting**
+- Predicts next 30-day platform revenue using historical booking trends.
+- Integration: `/api/admin/revenue-forecast` → time-series model → shown as a chart on AdminDashboard.
+
+**30. Churn Predictor**
+- Identifies customers likely to stop using the platform (no bookings in 30+ days + declining engagement).
+- Integration: `/api/admin/churn-risk` → Gemini scores users → exportable CSV + notification campaign trigger.
+
+**31. Category Demand Heatmap**
+- Shows which service categories are trending up/down by city/region.
+- Integration: `/api/admin/category-demand` → aggregates booking data → D3/Recharts heatmap on Reports page.
+
+**32. Auto-Moderation of Reviews**
+- Flags abusive, spam, or fake reviews before they go live using AI content moderation.
+- Integration: on review POST → Gemini content check → if flagged, sets `review.status = 'pending_review'` → admin queue.
+
+**33. Provider Supply-Demand Gap**
+- Alerts admin when a category has high demand but few available providers in a city.
+- Integration: `/api/admin/supply-demand-gaps` → shown as action items on AdminDashboard.
+
+**34. Smart Coupon Targeting**
+- AI decides which customers should receive which coupon based on spending patterns and churn risk.
+- Integration: `/api/admin/coupons/smart-distribute` → Gemini segments users → auto-assigns coupons.
+
+#### Communication & Notifications
+
+**35. Smart Notification Timing**
+- Sends notifications at the time each user is most likely to open them (based on past open times).
+- Integration: notification service stores preferred send time per user → cron sends at optimal window.
+
+**36. Multilingual Notifications**
+- Detects user's preferred language from profile/browser and sends emails/notifications in that language.
+- Integration: Gemini translates notification content → stored per user language preference.
+
+**37. Chat Tone Analyser**
+- Monitors chat between customer and provider, flags hostile or unprofessional messages.
+- Integration: on each chat message POST → Gemini sentiment check → if toxic, flag for admin review.
+
+**38. Auto-Reply for Providers**
+- When provider is offline, AI auto-replies to customer messages using provider's FAQ and profile info.
+- Integration: chat service checks provider last-seen → if offline > 2 hrs → Gemini generates contextual reply.
+
+#### Payments & Finance
+
+**39. Smart Invoice Describer**
+- Auto-generates a professional invoice description from appointment notes and service type.
+- Integration: on invoice creation → Gemini generates description → stored in `invoice.description`.
+
+**40. Refund Eligibility Checker**
+- When customer requests refund, AI checks cancellation policy, time of cancellation, and history to recommend approve/deny.
+- Integration: `/api/payments/refund-eligibility/{appointment_id}` → Gemini decision → shown to admin.
+
+**41. Expense Categorisation for Providers**
+- Helps providers categorise their earnings by service type for GST/tax purposes.
+- Integration: `/api/providers/me/earnings-summary` → Gemini categorises transactions → downloadable report.
+
+#### Loyalty & Gamification
+
+**42. AI-Powered Loyalty Tier Predictor**
+- Tells customer "You're 3 bookings away from Gold tier — here are the fastest ways to get there."
+- Integration: `/api/loyalty/tier-progress` → shown on Rewards page.
+
+**43. Personalised Challenge Generator**
+- Creates weekly booking challenges tailored to each customer ("Book a wellness session this week for 50 bonus points").
+- Integration: cron every Monday → Gemini generates challenge per user segment → shown on Rewards page.
+
+**44. Achievement Unlock Predictor**
+- Shows "You're close to unlocking the 'Health Champion' badge — 1 more healthcare booking needed."
+- Integration: `/api/achievements/near-unlock` → shown on CustomerDashboard as motivation strip.
+
+#### Safety & Trust
+
+**45. Background Check Summary**
+- For providers who submit verification documents, AI summarises what's verified vs unverified.
+- Integration: admin document review → Gemini checklist → shown on ProviderApprovals page (extends feature #8).
+
+**46. Trust Score for Providers**
+- Composite AI-calculated score (0–100) based on reviews, no-show rate, response time, document verification.
+- Integration: `/api/providers/{id}/trust-score` → shown as a badge on ProviderDetail and ProviderListings.
+
+**47. Customer Safety Score**
+- Scores customers on reliability: cancellation rate, payment history, review behaviour.
+- Integration: `/api/customers/{id}/reliability-score` → shown to providers before confirming appointments.
+
+#### Analytics & Insights
+
+**48. Appointment Trend Explainer**
+- When admin sees a spike or drop in appointments, AI explains why ("Diwali week caused 40% drop in bookings").
+- Integration: `/api/admin/trend-explanation?metric=appointments&period=week` → Gemini analyses data → shown on Reports.
+
+**49. Provider Earnings Insights**
+- Tells provider "You earn 3x more on Saturday mornings — consider adding more slots then."
+- Integration: `/api/providers/me/earnings-insights` → Gemini analyses booking × revenue patterns → shown on ProviderDashboard.
+
+**50. Customer Lifetime Value Predictor**
+- Predicts total spend a customer will make on the platform over the next 6 months.
+- Integration: `/api/admin/users/{id}/lifetime-value` → shown in UserDetail admin page for targeting decisions.
+
+**51. Seasonal Demand Predictor**
+- Forecasts which service categories will spike in the next 30 days (e.g. bridal services before wedding season).
+- Integration: `/api/admin/seasonal-forecast` → shown on AdminDashboard as "Upcoming demand spikes".
+
+**52. Smart Waitlist Prioritisation**
+- When a slot opens, AI ranks waitlisted customers by likelihood to actually book (not just by join time).
+- Integration: waitlist service → Gemini scores each waitlisted customer → notifies highest-score first.
+
+**53. Session Quality Scorer**
+- After a completed appointment, AI scores the session quality (1–10) based on notes, duration variance, and review.
+- Integration: `/api/appointments/{id}/quality-score` → stored in DB → used in provider performance metrics.
+
+**54. Smart Category Suggester for New Providers**
+- When a new provider types their specialization during onboarding, AI suggests the best matching category.
+- Integration: `/api/providers/suggest-category?specialization=` → Gemini maps text → pre-fills category dropdown in ProviderOnboardingPage.
+
+**55. Cancellation Reason Classifier**
+- Automatically classifies free-text cancellation reasons into structured categories (scheduling conflict, health, price, etc.).
+- Integration: on appointment cancellation → Gemini classifies reason → stored as `cancellation_category` → used in admin analytics.
+
+**56. Personalised Onboarding Tips for Providers**
+- After a provider completes onboarding, AI generates 5 personalised tips to get their first booking faster.
+- Integration: shown on ProviderPendingApprovalPage after approval → Gemini generates based on their category and location.
+
+**57. Smart Availability Filler**
+- Suggests to provider which empty time slots they should activate based on peak demand times in their category/city.
+- Integration: `/api/providers/me/suggested-availability` → shown as "Add these slots" on ManageAvailability page.
+
+**58. Auto-Tag Appointments**
+- Automatically tags each appointment with relevant labels (first-visit, recurring, high-value, urgent) for easy filtering.
+- Integration: background job after booking → Gemini assigns tags → stored in `appointment.tags` → filterable in MyAppointments.
+
+### Implementation Priority
+
+| Priority | Features |
+|----------|---------|
+| High (implement next) | #9, #12, #15, #21, #22, #23, #28, #46 |
+| Medium | #10, #16, #17, #24, #29, #30, #38, #54 |
+| Low (future) | #13, #36, #41, #51, #52, #57 |
+
+### Tech Stack for New Features
+
+- **AI Model**: Gemini 1.5 Flash (free tier) for all text/classification tasks
+- **Embeddings**: `sentence-transformers/all-MiniLM-L6-v2` (already in requirements.txt)
+- **Background Jobs**: FastAPI startup + asyncio tasks (no Celery needed on free tier)
+- **Storage**: Neon PostgreSQL (existing) — add JSONB columns for AI outputs
+- **Frontend**: React Query for caching AI responses (avoid re-fetching same data)
+
+---
+
+## 20. Detailed Bugs & Improvements Backlog
+
+> Identified from a senior engineer perspective across frontend, backend, security, UX, and data integrity. Prioritized by impact.
+
+### Critical — Fix These First
+
+| # | Area | Issue | File(s) |
+|---|------|-------|---------|
+| 1 | Auth | After Google/Microsoft OAuth redirect, the dashboard shows a blank page because the callback page does not reload after storing tokens in localStorage. The auth store is not re-hydrated. | `LoginPage.tsx`, auth store |
+| 2 | Booking | The redeem points input field displays `0` as a static value even when the user has no points. It should show an empty string when the value is zero so the field looks clean. | `BookAppointment.tsx` |
+| 3 | Booking | When a customer selects a date or time slot, the page does not scroll down to the next visible action (time picker or notes section). User misses what to do next. | `BookAppointment.tsx` |
+| 4 | Admin | The User Management page shows an "Approve" button for pending providers but no "Reject" button alongside it. Admin cannot reject without going to Provider Approvals. | `UserManagement.tsx` |
+| 5 | RAG | The chatbot AI (`ai_chat.py`) and the document RAG (`provider_document_rag_service.py`) both call the same Gemini API key with no rate separation. Heavy document indexing or Q&A exhausts the quota for the chatbot and vice versa. | `ai_chat.py`, `provider_document_rag_service.py` |
+| 6 | Backend | `KNOWLEDGE_FILES` in `ai_chat_service.py` still references `PROJECT-PRESENTATION-DOC.md` which no longer exists (was merged into README). The file path resolves to nothing at startup. | `ai_chat_service.py` |
+
+### High Priority
+
+| # | Area | Issue | File(s) |
+|---|------|-------|---------|
+| 7 | MCP | MCP tool scope lists (`CUSTOMER_TOOLS`, `ADMIN_TOOLS`) exist but are never enforced. Any client knowing the tool name can call `get_platform_overview` without being an admin. | `mcp_server.py` |
+| 8 | Provider Onboarding | The document/license upload step is a generic file picker. There is no dropdown to select a document type (e.g. Medical License, Bar Council Certificate) specific to the provider's chosen category. | `ProviderOnboarding.tsx` |
+| 9 | Provider Onboarding | There is no proof-of-identity section (Aadhaar, PAN, Passport, etc.) in the onboarding form. Providers can be approved without any ID verification. | `ProviderOnboarding.tsx` |
+| 10 | Profile | All users have the same generic avatar. There is no way to select a cartoon/illustrated avatar. The profile page has no avatar selection UI. | `Profile.tsx` |
+| 11 | Admin | The Provider Approvals page has overlapping detail sections — submitted details and provider details cards render the same fields (specialization, category, experience, rate) twice in the same expanded view. | `ProviderApprovals.tsx` |
+| 12 | Admin | The Provider Approvals page layout is hard to read: the RAG assistant box appears mid-card before the approve/reject controls. The approve/reject panel and the RAG box should be visually separated with clear section headings. | `ProviderApprovals.tsx` |
+| 13 | Backend | `ai_chat_service.py` `KNOWLEDGE_FILES` uses `lru_cache(maxsize=1)` to load chunks. These are recomputed on every server restart and loaded into process memory. No persistence across restarts. | `ai_chat_service.py` |
+| 14 | MCP | `search_providers` in `mcp_server.py` fetches all verified providers before filtering. At 165+ providers this loads everything into Python memory. DB-level filtering is not applied. | `mcp_server.py` |
+| 15 | Backend | `ProviderDocumentRAGService` loads the sentence-transformer model in a module-level `_EMBEDDER = None` singleton. If two requests arrive before the model finishes loading, it can be initialized twice. | `provider_document_rag_service.py` |
+
+### Medium Priority — UX & Data
+
+| # | Area | Issue | File(s) |
+|---|------|-------|---------|
+| 16 | Booking | The `Continue to Confirmation` button at step 2 (Details) is at the bottom of the card but may be below the fold on mobile. User does not notice it. | `BookAppointment.tsx` |
+| 17 | Booking | The `pointsToRedeem` state is initialized to `0` (integer) but the input `onChange` uses `Number(e.target.value \|\| 0)`. If the user clears the field, the value snaps to `0` immediately instead of allowing the empty string. | `BookAppointment.tsx` |
+| 18 | Availability | `AvailabilityService.get_available_slots` is called inside the MCP server directly. If the DB is slow, the MCP request blocks. No timeout or fallback. | `mcp_server.py`, `availability_service.py` |
+| 19 | Search | Provider search in MCP (`search_providers`) and in the chatbot (`AIChatRetrievalService.search_providers`) are two separate implementations with different scoring logic. Results differ for the same query. Should share one implementation. | `mcp_server.py`, `ai_chat_service.py` |
+| 20 | Admin | `get_reports()` in `admin.py` calculates monthly data by subtracting `i * 30` days from today, which is inaccurate for months with different lengths. Month-boundary queries will miss or double-count records. | `admin.py` |
+| 21 | Backend | `ProviderDocumentRAGService.reindex_provider` deletes all existing chunks before re-indexing. If re-indexing fails mid-way, the provider has zero chunks and the admin gets no warning. | `provider_document_rag_service.py` |
+| 22 | Backend | `_chunk_text` in `provider_document_rag_service.py` always uses `max_chars=1100, overlap=180` regardless of document type. A one-page certificate is chunked the same way as a 10-page resume. | `provider_document_rag_service.py` |
+| 23 | Backend | `AIChatRetrievalService.is_booking_intent` uses exact token matching over ~5 hardcoded phrases. It misses natural phrasing like "set up a consultation", "I'd like to see a doctor", "get an appointment". | `ai_chat_service.py` |
+| 24 | Performance | `_get_user_context()` in `ai_chat.py` runs 6–9 separate `SELECT COUNT` queries sequentially. All counts for a single user's context could be batched into one query per status using `GROUP BY`. | `ai_chat.py` |
+| 25 | Security | JWT access tokens are stored in `localStorage` which is accessible to any JavaScript on the page (XSS risk). The `REFRESH_TOKEN_EXPIRE_DAYS=7` refresh token is also in localStorage. Should be in httpOnly cookies. | Auth store, `auth.py` |
+
+### Medium Priority — Missing Validations
+
+| # | Area | Issue | File(s) |
+|---|------|-------|---------|
+| 26 | Forms | There is no input validation on phone number fields (any string is accepted). Backend receives and stores malformed phone numbers. | `RegisterPage.tsx`, `Profile.tsx` |
+| 27 | Forms | The onboarding `hourly_rate` field accepts negative values in the frontend (only `min={0}` on the backend schema). A provider can submit `rate = -100`. | `ProviderOnboarding.tsx` |
+| 28 | Forms | Review comment text area has no minimum length validation. Empty or single-character reviews can be submitted. | Review form |
+| 29 | Backend | `create_appointment` does not validate that `appointment_date` is in the future. A customer can book a date in the past (today minus one year). | `appointments.py` |
+| 30 | Backend | `cancel_appointment` does not validate that the appointment being cancelled belongs to the requesting customer. An `is_owner` check is needed. | `appointments.py` |
+
+### Low Priority — Polish & Performance
+
+| # | Area | Issue | File(s) |
+|---|------|-------|---------|
+| 31 | UI | `UserManagement.tsx` hardcodes dark mode only for some elements. `text-gray-900` class used without `dark:text-gray-100` counterpart on several elements. | `UserManagement.tsx` |
+| 32 | UI | `ProviderApprovals.tsx` has a duplicate `dark:text-gray-100` and `dark:bg-gray-800` on the Card but the inner confirmation section uses hardcoded `bg-white`. Breaks dark mode. | `ProviderApprovals.tsx` |
+| 33 | Performance | `_load_knowledge_chunks` in `ai_chat_service.py` uses `@lru_cache(maxsize=1)`. If README is updated while the server is running, the cache never refreshes. Should use a file-hash-based cache key. | `ai_chat_service.py` |
+| 34 | Performance | `list_pending_providers` in `admin.py` calls `get_pending_providers()` which returns full provider data including all documents. At scale, sending all document metadata on every admin page load is wasteful. | `admin.py`, `admin_service.py` |
+| 35 | UI | The `BookAppointment` page shows all four steps always visible (Date, Time, Details, Confirm) even before completing earlier steps. There is no visual lock/disabled state on steps 2–3 when step 1 isn't done. | `BookAppointment.tsx` |
+| 36 | Backend | `broadcast_notification` in `admin.py` loops over users and calls `create_notification` one by one. For 1000+ users this is extremely slow. Should use a bulk insert. | `admin.py` |
+| 37 | Backend | `get_reports` in `admin.py` has a duplicate `from app.models.invoice import Invoice` import inside the function body (already imported at the top of the file). | `admin.py` |
+| 38 | Backend | `ai_chat.py` has no rate limit applied to `POST /api/ai-chat`. The global RateLimitMiddleware may not be tight enough for an endpoint that calls external paid APIs. AI quota exhaustion is a real risk. | `ai_chat.py`, `rate_limiter.py` |
+| 39 | Backend | `_generate_llm_reply` in `ai_chat.py` raises a bare `HTTPException(503)` when neither Gemini nor Grok is configured, instead of gracefully falling back to retrieval-only mode. | `ai_chat.py` |
+| 40 | DB | There are no DB-level unique constraints on `(provider_id, appointment_date, start_time)` in the appointments table. The double-booking prevention is only in application logic. A concurrent request can bypass it. | `appointment.py` model, Alembic migration needed |
+
+### Low Priority — SEO, A11y, DX
+
+| # | Area | Issue | File(s) |
+|---|------|-------|---------|
+| 41 | A11y | Icon-only buttons (close, expand, minimize) in the Provider Approvals card have no `aria-label`. Screen readers will announce "button" with no context. | `ProviderApprovals.tsx` |
+| 42 | A11y | The `TimeSlotPicker` renders slots as `<button>` elements without `aria-pressed` or `aria-selected` to communicate the selected state to screen readers. | `TimeSlotPicker` component |
+| 43 | DX | `BookAppointment.tsx` contains inline Razorpay window type cast `(window as any).Razorpay`. Should be extracted to a typed helper `getWindowRazorpay()` with a proper type declaration. | `BookAppointment.tsx` |
+| 44 | DX | `ai_chat.py` imports `re` inside the function body of `classify_intent()` instead of at the module top level. | `ai_chat.py` |
+| 45 | DX | `admin.py` `get_reports()` is a 100-line function doing 8+ DB queries inline. Should be extracted to `AdminService.get_reports()` to maintain the service-layer pattern used elsewhere. | `admin.py` |
+| 46 | SEO | The `LandingPage.tsx` has no `<meta>` tags for description, og:title, or og:image. Social sharing shows a blank preview. | `LandingPage.tsx` |
+| 47 | Config | `ENABLE_PGVECTOR=false` is the default in `.env.example`. Every fresh deployment silently uses slow linear scan instead of the vector index. Default should be `true` with a clear note. | `.env.example` |
+| 48 | Config | `KNOWLEDGE_FILES` tuple in `ai_chat_service.py` still has the path for `PROJECT-PRESENTATION-DOC.md` which was merged into README. Silently skipped (file doesn't exist), but still clutters logs. | `ai_chat_service.py` |
+| 49 | Docker | `docker-compose.yml` does not specify healthchecks for the `backend` or `db` services. The `mcp` and `frontend` containers can start before the DB is ready, causing startup errors. | `docker-compose.yml` |
+| 50 | Tests | There are zero automated tests in the project. No `pytest` tests for critical flows: payment verification, double-booking prevention, provider approval, loyalty point deduction. A single broken migration can silently break these. | `backend/tests/` (missing) |
+
+### Sprint Order
+
+**Sprint 1**: #1 (OAuth blank page), #2 (points field 0), #3 (booking scroll), #4 (reject button), #5 (RAG/chat API split), #6 (missing knowledge file)
+
+**Sprint 2**: #7 (MCP enforcement), #8 (document type dropdown), #9 (identity proof), #10 (avatar picker), #11/#12 (approval page layout), #25 (JWT security)
+
+**Sprint 3**: #26–#30 (input validations), #29 (past date booking), #38 (AI rate limit), #40 (DB unique constraint)
+
+**Sprint 4**: #41–#50 (polish, a11y, DX, tests)
+
+---
+
+## 21. Cal.com-Inspired Feature Backlog
+
+50 product ideas we can implement to take AppointEase to a higher level.
+
+### Booking Experience
+
+1. Booking links for every provider.
+2. Team scheduling with round-robin assignment.
+3. Collective scheduling across multiple hosts.
+4. Instant booking with availability rules.
+5. Buffer time before and after meetings.
+6. Custom booking questions per service.
+7. Conditional intake forms based on service type.
+8. Reschedule links that preserve context.
+9. Cancel links with structured reason capture.
+10. Booking flows with branded confirmation pages.
+
+### Calendar and Meetings
+
+11. Two-way Google Calendar sync.
+12. Two-way Microsoft Outlook Calendar sync.
+13. Google Meet auto-link generation.
+14. Microsoft Teams meeting auto-link generation.
+15. Zoom meeting creation on booking.
+16. Slack notification routing for bookings.
+17. Webhook support for external automation.
+18. iCal export for every confirmed booking.
+19. Calendar conflict detection before checkout.
+20. Read-only calendar overlays for busy times.
+
+### Teams and Workflows
+
+21. Multiple staff calendars under one provider account.
+22. Shared scheduling pools for clinics or salons.
+23. Assignment rules by specialization.
+24. Booking approvals for high-value appointments.
+25. Approval queues for concierge-style scheduling.
+26. Internal notes visible only to staff.
+27. Appointment handoff between team members.
+28. Shared resources like rooms and equipment.
+29. Workflow automations for reminders and follow-ups.
+30. Booking reminders based on user preference.
+
+### Customer Experience
+
+31. Self-serve rescheduling with smart slot suggestions.
+32. Smart waitlist for canceled slots.
+33. Preferred time-of-day learning per customer.
+34. Booking history timeline on customer dashboard.
+35. One-click rebook from previous appointments.
+36. Guest booking without account creation.
+37. Multi-participant booking for group sessions.
+38. Timezone-aware scheduling for remote services.
+39. Personalized booking confirmation messages.
+40. Personalized post-appointment summaries.
+
+### Provider Experience
+
+41. Provider booking page themes and branding.
+42. Custom domains for premium providers.
+43. Embedded booking widgets for external sites.
+44. Availability templates by weekday and season.
+45. Vacation mode with auto-reopen date.
+46. Revenue and booking analytics for providers.
+47. AI-powered bio and profile optimization.
+48. AI-powered review reply suggestions.
+49. Availability gap detection with recommended slots.
+50. Premium insights dashboard with growth recommendations.
+
+### Notes
+
+- These are written to be implementation-ready enough for product planning.
+- We can convert any item into an epic, a backend endpoint, or a UI screen next.
+
+---
+
+## 22. License
 
 MIT

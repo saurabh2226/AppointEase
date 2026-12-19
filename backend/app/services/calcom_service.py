@@ -21,7 +21,8 @@ from app.models.user import User
 from app.services.availability_service import AvailabilityService
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-CALCOM_FEATURE_FILE = REPO_ROOT / "CALCOM-50-FEATURES.md"
+CALCOM_FEATURE_FILE = REPO_ROOT / "README.md"
+CALCOM_SECTION_HEADER = "## 21. Cal.com-Inspired Feature Backlog"
 
 
 @dataclass(frozen=True)
@@ -177,7 +178,19 @@ SUMMARY_OVERRIDES: dict[int, str] = {
 def _feature_file_lines() -> list[str]:
     if not CALCOM_FEATURE_FILE.exists():
         return []
-    return CALCOM_FEATURE_FILE.read_text(encoding="utf-8").splitlines()
+    lines = CALCOM_FEATURE_FILE.read_text(encoding="utf-8").splitlines()
+    in_section = False
+    section_lines: list[str] = []
+    for raw_line in lines:
+        stripped = raw_line.strip()
+        if stripped == CALCOM_SECTION_HEADER:
+            in_section = True
+            continue
+        if in_section:
+            if stripped.startswith("## "):
+                break
+            section_lines.append(raw_line)
+    return section_lines
 
 
 def _parse_catalog() -> list[FeatureSpec]:
@@ -186,6 +199,9 @@ def _parse_catalog() -> list[FeatureSpec]:
 
     for raw_line in _feature_file_lines():
       line = raw_line.strip()
+      if line.startswith("### "):
+          category = line[4:].strip()
+          continue
       if line.startswith("## "):
           category = line[3:].strip()
           continue
